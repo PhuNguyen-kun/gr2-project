@@ -1,0 +1,21 @@
+.env
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+
+# Large datasets / models should be mounted as volumes, not baked into images
+data/datasets/
+data/models/
+
+# Local artifacts
+*.log
+*.zip
+*.tar
+*.tar.gz
+*.pt
+*.bin
+*.safetensors

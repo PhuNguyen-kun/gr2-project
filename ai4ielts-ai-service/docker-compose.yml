@@ -1,0 +1,76 @@
+services:
+  ai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai4ielts-ai-service
+    ports:
+      - "8001:8001"
+    volumes:
+      - .:/app
+      - ./data/models:/app/data/models
+    environment:
+      - PORT=8001
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=models/gemini-2.5-flash
+      - MODEL_PATH=/app/data/models
+      - RAG_ENABLED=true
+      - RAG_MAX_PARAGRAPHS=0
+    env_file:
+      - .env
+    networks:
+      - ai-network
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+
+  ai-train:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai4ielts-ai-train
+    volumes:
+      - .:/app
+      - ./data/models:/app/data/models
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=models/gemini-2.5-flash
+      - MODEL_PATH=/app/data/models
+    env_file:
+      - .env
+    networks:
+      - ai-network
+    # Override command when running:
+    # docker compose run --rm ai-train python scripts/train_overall_band.py ...
+    command: sleep infinity
+
+  # GPU training (WSL2 + NVIDIA driver + nvidia-container-toolkit required)
+  # Run: docker compose run --rm ai-train-gpu python scripts/train_...py ...
+  # If "unknown flag: --gpus", use the docker run command from docs/GPU_TRAINING_WSL.md
+  ai-train-gpu:
+    build:
+      context: .
+      dockerfile: Dockerfile.train.gpu
+    image: ai4ielts-ai-train-gpu
+    volumes:
+      - .:/app
+      - ./data/models:/app/data/models
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=models/gemini-2.5-flash
+      - MODEL_PATH=/app/data/models
+    env_file:
+      - .env
+    networks:
+      - ai-network
+    command: sleep infinity
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+networks:
+  ai-network:
+    name: ai4ielts-network
+    external: true

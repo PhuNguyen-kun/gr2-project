@@ -1,0 +1,66 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai4ielts-backend-app
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8080
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ai4ielts
+      DB_USERNAME: ai4ielts
+      DB_PASSWORD: ai4ielts
+      # Demo-friendly defaults: avoid requiring DB-backed cache/session tables.
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      AI4IELTS_AI_BASE_URL: http://ai4ielts-ai-service:8001
+      AI4IELTS_AI_TIMEOUT: "90"
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - mysql
+    networks:
+      - ai4ielts-network
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: ai4ielts-backend-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - ai4ielts-network
+
+  mysql:
+    image: mysql:8.4
+    container_name: ai4ielts-backend-mysql
+    environment:
+      MYSQL_DATABASE: ai4ielts
+      MYSQL_USER: ai4ielts
+      MYSQL_PASSWORD: ai4ielts
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - ai4ielts_backend_mysql_data:/var/lib/mysql
+    networks:
+      - ai4ielts-network
+
+volumes:
+  ai4ielts_backend_mysql_data:
+
+networks:
+  ai4ielts-network:
+    name: ai4ielts-network
+    external: true
+

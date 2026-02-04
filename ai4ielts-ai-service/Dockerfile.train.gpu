@@ -1,0 +1,28 @@
+# GPU training image: PyTorch with CUDA 11.8 (compatible with GTX 1650)
+# Use this image only for training; ai-service stays CPU for deployment.
+FROM pytorch/pytorch:2.1.0-cuda11.8-cudnn8-runtime
+
+WORKDIR /app
+
+# System deps (same as main Dockerfile where needed)
+# DEBIAN_FRONTEND=noninteractive avoids tzdata/geographic prompt hanging the build
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    openjdk-21-jre-headless \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python deps (torch already in image with CUDA)
+COPY requirements-train-gpu.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements-train-gpu.txt
+
+# spaCy + NLTK
+RUN pip install --no-cache-dir https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.7.1/en_core_web_sm-3.7.1-py3-none-any.whl && \
+    python -c "import nltk; nltk.download('punkt'); nltk.download('stopwords')"
+
+COPY . .
+
+# Default: run training (override with docker compose run ... python scripts/...)
+CMD ["sleep", "infinity"]

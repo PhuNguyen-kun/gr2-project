@@ -1,0 +1,53 @@
+/**
+ * SCSS variables for consistent theming
+ */
+
+// Primary colors (inspired by Grammarly/LexiBot)
+$primary-color: #1abc9c;
+$accent-color: #16a085;
+$secondary-color: #3498db;
+
+// Background gradients
+$bg-gradient: linear-gradient(135deg, #e8f9f4 0%, #ffffff 60%, #f3f7ff 100%);
+
+// Card styling
+$card-radius: 16px;
+$card-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+
+// Spacing
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+
+// Typography
+$font-family-base:
+  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+  Arial, sans-serif;
+$font-size-base: 14px;
+$font-size-sm: 12px;
+$font-size-lg: 16px;
+$font-size-xl: 20px;
+$font-size-xxl: 28px;
+
+// Colors
+$text-primary: #303133;
+$text-secondary: #606266;
+$text-placeholder: #909399;
+$text-disabled: #c0c4cc;
+
+$border-color: #dcdfe6;
+$border-color-light: #e4e7ed;
+$border-color-lighter: #ebeef5;
+$border-color-extra-light: #f2f6fc;
+
+$bg-color: #ffffff;
+$bg-color-page: #f5f7fa;
+$bg-color-light: #fafafa;
+
+// Status colors
+$success-color: #67c23a;
+$warning-color: #e6a23c;
+$danger-color: #f56c6c;
+$info-color: #409eff;
